@@ -1,0 +1,24 @@
+{
+  "name": "bountyscout",
+  "version": "1.0.0",
+  "description": "Automated bounty opportunity finder",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "bounty",
+    "bug-bounty",
+    "github",
+    "automation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
