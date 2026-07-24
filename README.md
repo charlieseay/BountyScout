@@ -1,71 +1,111 @@
-# 🎯 Bounty Scout: Hourly Notification System
+# 🎯 BountyScout
 
-A lightweight, state-tracking GitHub bounty scanner that runs **hourly**, searches for new open bounties, filters out competitive/crypto spam, and alerts you instantly.
+Automated bounty hunting scout that finds and notifies you about new bug bounties and rewards across multiple platforms.
 
-Since it tracks seen bounty URLs, **it will only notify you once per bounty** (no spam).
+## Features
 
----
+- 🔍 Automatically searches for bounties on GitHub and Gitcoin
+- 🔔 Sends notifications via Discord, Slack, and Telegram
+- 💾 Tracks previously found bounties to avoid duplicates
+- ⏰ Runs on a schedule via GitHub Actions
+- 💰 Extracts bounty amounts from issue descriptions
 
-## 🚀 How It Works
+## Setup
 
-1. **GitHub Action Scheduled Trigger:** Runs automatically at minute `0` of every hour.
-2. **Scouts GitHub:** Queries active bounty search keywords using the GitHub Search API.
-3. **Triages Candidates:** Skips pull requests, already-assigned issues, overcrowded threads (>25 comments), and crypto-related spam.
-4. **State Machine Comparison:** Composed against `seen_bounties.json` to extract strictly **new** opportunities.
-5. **Instant Notifications:** Dispatches updates through your preferred channel (GitHub Issues, Telegram, or Discord).
-6. **Persists State:** Saves the updated seen list back to the repository so you don't receive duplicate alerts on the next run.
+### 1. Clone the repository
 
----
+```bash
+git clone https://github.com/vansh-09/BountyScout.git
+cd BountyScout
+```
 
-## 🛠️ Step-by-Step Setup
+### 2. Install dependencies
 
-### 1. Repository File Structure
-```text
+```bash
+npm install
+```
+
+### 3. Configure notifications
+
+Set up one or more notification channels by adding secrets to your GitHub repository:
+
+#### Discord
+1. Create a webhook in your Discord server
+2. Add `DISCORD_WEBHOOK_URL` secret to your repository
+
+#### Slack
+1. Create an incoming webhook in your Slack workspace
+2. Add `SLACK_WEBHOOK_URL` secret to your repository
+
+#### Telegram
+1. Create a bot using [@BotFather](https://t.me/botfather)
+2. Get your chat ID by messaging [@userinfobot](https://t.me/userinfobot)
+3. Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` secrets to your repository
+
+#### GitHub Token (Optional but recommended)
+1. Create a personal access token with `public_repo` scope
+2. Add `GITHUB_TOKEN` secret to increase API rate limits
+
+### 4. Enable GitHub Actions
+
+The workflow is configured to run every 6 hours. You can also trigger it manually from the Actions tab.
+
+## Local Usage
+
+```bash
+# Set environment variables
+export DISCORD_WEBHOOK_URL="your_webhook_url"
+export GITHUB_TOKEN="your_github_token"
+
+# Run the scout
+npm start
+```
+
+## Configuration
+
+### Modify search queries
+
+Edit `src/scout.js` to customize the search queries for different bounty labels.
+
+### Adjust schedule
+
+Edit `.github/workflows/bounty-scout.yml` to change the cron schedule.
+
+## Project Structure
+
+```
 BountyScout/
 ├── .github/
 │   └── workflows/
-│       └── bounty-scout.yml      # GitHub Actions workflow (hourly schedule)
-├── scout_bounties.py              # Core scout + notification script
-├── seen_bounties.json             # Auto-created on first run (state persistence)
+│       └── bounty-scout.yml    # GitHub Actions workflow
+├── src/
+│   ├── index.js                # Main entry point
+│   ├── scout.js                # Bounty searching logic
+│   ├── notifications.js        # Notification service
+│   ├── storage.js              # Data persistence
+│   └── utils/
+│       └── logger.js           # Logging utility
+├── data/
+│   └── bounties.json           # Stored bounty data (auto-generated)
+├── package.json
 └── README.md
 ```
 
-### 2. Choose Your Notification Method
+## How It Works
 
-#### 📬 Option A: Native GitHub Issues (Zero Setup - Recommended)
-The script will automatically open a structured issue labeled `bounty-alert` in your own repository containing links to the new opportunities.
-- **Why it's great:** Zero setup! You will get an email and/or mobile push notification directly from the GitHub app if you are watching your repository.
-- **Setup:** None required. The built-in `GITHUB_TOKEN` handles everything.
+1. **Scout**: Searches multiple platforms for bounties using various queries
+2. **Compare**: Checks against previously found bounties to identify new ones
+3. **Notify**: Sends notifications about new bounties to configured channels
+4. **Store**: Saves the updated bounty list for future comparisons
 
----
+## Contributing
 
-#### 💬 Option B: Telegram Channel/Chat Alerts
-The scout will send markdown alerts directly to your Telegram chat or channel.
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-1. **Create a Bot:** Message `@BotFather` on Telegram, send `/newbot`, and copy the **API Token**.
-2. **Get your Chat ID:** Send a message to your new bot, then open `https://api.telegram.org/botYOUR_BOT_TOKEN/getUpdates` in your browser. Look for `"chat":{"id":123456789}`. Copy that numeric ID.
-3. **Add Secrets to GitHub:**
-   - Go to your repository **Settings** > **Secrets and variables** > **Actions**.
-   - Create a repository secret named `TELEGRAM_BOT_TOKEN` with your bot's token.
-   - Create a repository secret named `TELEGRAM_CHAT_ID` with your numeric chat ID.
+## License
 
----
+MIT License - see LICENSE file for details
 
-#### 🎮 Option C: Discord Channel Alerts
-The scout will push formatted alerts directly to a channel in your Discord server.
+## Disclaimer
 
-1. **Create Webhook:** Go to your Discord server, click channel settings (gear icon) > **Integrations** > **Webhooks** > **Create Webhook**. Copy the Webhook URL.
-2. **Add Secrets to GitHub:**
-   - Go to your repository **Settings** > **Secrets and variables** > **Actions**.
-   - Create a repository secret named `DISCORD_WEBHOOK_URL` with your webhook URL.
-
----
-
-## 🧪 Triggering Manually
-You can test the setup immediately without waiting for the next hour:
-1. Go to your repository on GitHub.
-2. Click on the **Actions** tab.
-3. Select **Scout Active Bounties Hourly** from the sidebar.
-4. Click the **Run workflow** dropdown and select **Run workflow**.
-
-Happy bounty hunting! 🚀
+This tool is for informational purposes only. Always verify bounty details and legitimacy before participating.
