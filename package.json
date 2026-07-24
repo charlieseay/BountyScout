@@ -1,0 +1,22 @@
+{
+  "name": "bountyscout",
+  "version": "1.0.0",
+  "description": "Automated bounty opportunity scout for GitHub issues",
+  "main": "src/scout.js",
+  "scripts": {
+    "scout": "node src/scout.js",
+    "create-issue": "node src/create-issue.js",
+    "start": "npm run scout && npm run create-issue"
+  },
+  "keywords": [
+    "bounty",
+    "github",
+    "automation",
+    "scout"
+  ],
+  "author": "vansh-09",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
