@@ -1,71 +1,109 @@
-# 🎯 Bounty Scout: Hourly Notification System
+# 🎯 BountyScout
 
-A lightweight, state-tracking GitHub bounty scanner that runs **hourly**, searches for new open bounties, filters out competitive/crypto spam, and alerts you instantly.
+Automated bounty hunting scout that finds and notifies you about new bug bounties and rewards across multiple platforms.
 
-Since it tracks seen bounty URLs, **it will only notify you once per bounty** (no spam).
+## Features
 
----
+- 🔍 Automatically searches for bounties on GitHub, Gitcoin, and more
+- 📢 Sends notifications via Discord and Telegram
+- ⏰ Runs on a schedule (every 6 hours by default)
+- 💾 Tracks previously found bounties to avoid duplicates
+- 🚀 Easy to set up and deploy
 
-## 🚀 How It Works
+## Setup
 
-1. **GitHub Action Scheduled Trigger:** Runs automatically at minute `0` of every hour.
-2. **Scouts GitHub:** Queries active bounty search keywords using the GitHub Search API.
-3. **Triages Candidates:** Skips pull requests, already-assigned issues, overcrowded threads (>25 comments), and crypto-related spam.
-4. **State Machine Comparison:** Composed against `seen_bounties.json` to extract strictly **new** opportunities.
-5. **Instant Notifications:** Dispatches updates through your preferred channel (GitHub Issues, Telegram, or Discord).
-6. **Persists State:** Saves the updated seen list back to the repository so you don't receive duplicate alerts on the next run.
+### 1. Clone the repository
 
----
-
-## 🛠️ Step-by-Step Setup
-
-### 1. Repository File Structure
-```text
-BountyScout/
-├── .github/
-│   └── workflows/
-│       └── bounty-scout.yml      # GitHub Actions workflow (hourly schedule)
-├── scout_bounties.py              # Core scout + notification script
-├── seen_bounties.json             # Auto-created on first run (state persistence)
-└── README.md
+```bash
+git clone https://github.com/vansh-09/BountyScout.git
+cd BountyScout
 ```
 
-### 2. Choose Your Notification Method
+### 2. Install dependencies
 
-#### 📬 Option A: Native GitHub Issues (Zero Setup - Recommended)
-The script will automatically open a structured issue labeled `bounty-alert` in your own repository containing links to the new opportunities.
-- **Why it's great:** Zero setup! You will get an email and/or mobile push notification directly from the GitHub app if you are watching your repository.
-- **Setup:** None required. The built-in `GITHUB_TOKEN` handles everything.
+```bash
+npm install
+```
 
----
+### 3. Configure environment variables
 
-#### 💬 Option B: Telegram Channel/Chat Alerts
-The scout will send markdown alerts directly to your Telegram chat or channel.
+Create a `.env` file or set the following environment variables:
 
-1. **Create a Bot:** Message `@BotFather` on Telegram, send `/newbot`, and copy the **API Token**.
-2. **Get your Chat ID:** Send a message to your new bot, then open `https://api.telegram.org/botYOUR_BOT_TOKEN/getUpdates` in your browser. Look for `"chat":{"id":123456789}`. Copy that numeric ID.
-3. **Add Secrets to GitHub:**
-   - Go to your repository **Settings** > **Secrets and variables** > **Actions**.
-   - Create a repository secret named `TELEGRAM_BOT_TOKEN` with your bot's token.
-   - Create a repository secret named `TELEGRAM_CHAT_ID` with your numeric chat ID.
+```env
+# GitHub token (optional but recommended to avoid rate limits)
+GITHUB_TOKEN=your_github_token
 
----
+# Discord webhook URL (optional)
+DISCORD_WEBHOOK_URL=your_discord_webhook_url
 
-#### 🎮 Option C: Discord Channel Alerts
-The scout will push formatted alerts directly to a channel in your Discord server.
+# Telegram bot configuration (optional)
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+TELEGRAM_CHAT_ID=your_telegram_chat_id
+```
 
-1. **Create Webhook:** Go to your Discord server, click channel settings (gear icon) > **Integrations** > **Webhooks** > **Create Webhook**. Copy the Webhook URL.
-2. **Add Secrets to GitHub:**
-   - Go to your repository **Settings** > **Secrets and variables** > **Actions**.
-   - Create a repository secret named `DISCORD_WEBHOOK_URL` with your webhook URL.
+### 4. Run locally
 
----
+```bash
+npm start
+```
 
-## 🧪 Triggering Manually
-You can test the setup immediately without waiting for the next hour:
-1. Go to your repository on GitHub.
-2. Click on the **Actions** tab.
-3. Select **Scout Active Bounties Hourly** from the sidebar.
-4. Click the **Run workflow** dropdown and select **Run workflow**.
+## GitHub Actions Setup
 
-Happy bounty hunting! 🚀
+The repository includes a GitHub Actions workflow that runs automatically every 6 hours.
+
+### Configure Secrets
+
+Go to your repository settings and add the following secrets:
+
+1. `GITHUB_TOKEN` - Automatically provided by GitHub Actions
+2. `DISCORD_WEBHOOK_URL` - Your Discord webhook URL (optional)
+3. `TELEGRAM_BOT_TOKEN` - Your Telegram bot token (optional)
+4. `TELEGRAM_CHAT_ID` - Your Telegram chat ID (optional)
+
+### Manual Trigger
+
+You can manually trigger the workflow from the Actions tab in your GitHub repository.
+
+## Supported Platforms
+
+- **GitHub**: Searches for issues with bounty-related labels
+- **Gitcoin**: Fetches open bounties from Gitcoin
+- **HackerOne**: Coming soon
+
+## Notification Channels
+
+### Discord
+
+1. Create a webhook in your Discord server
+2. Add the webhook URL to your environment variables
+
+### Telegram
+
+1. Create a bot using [@BotFather](https://t.me/botfather)
+2. Get your chat ID by messaging [@userinfobot](https://t.me/userinfobot)
+3. Add both values to your environment variables
+
+## Configuration
+
+Edit `src/config.js` to customize:
+
+- Search platforms
+- Search queries
+- Schedule interval
+- Notification settings
+
+## Data Storage
+
+Bounty data is stored in `data/bounties.json` to track previously found bounties and avoid duplicate notifications.
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## License
+
+MIT License - see LICENSE file for details
+
+## Disclaimer
+
+This tool is for informational purposes only. Always verify bounty details and eligibility before participating.
