@@ -1,0 +1,21 @@
+{
+  "name": "bountyscout",
+  "version": "1.0.0",
+  "description": "Automated bug bounty opportunity scanner",
+  "main": "src/scout.js",
+  "scripts": {
+    "scout": "node src/scout.js",
+    "create-issue": "node src/create-issue.js",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "bug-bounty",
+    "security",
+    "automation"
+  ],
+  "author": "vansh-09",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
