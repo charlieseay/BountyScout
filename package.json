@@ -1,0 +1,30 @@
+{
+  "name": "bountyscout",
+  "version": "1.0.0",
+  "description": "Automated bug bounty opportunity scanner and notifier",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "jest"
+  },
+  "keywords": [
+    "bug-bounty",
+    "security",
+    "scanner",
+    "notifier"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cheerio": "^1.0.0-rc.12",
+    "dotenv": "^16.3.1",
+    "nodemailer": "^6.9.7",
+    "node-notifier": "^10.0.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.1"
+  }
+}
